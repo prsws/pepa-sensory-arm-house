@@ -11,6 +11,7 @@ from homeassistant.helpers import chat_session
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import intent
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import label_registry as lr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import async_mock_service
 
@@ -38,6 +39,10 @@ def _add_light(hass: HomeAssistant, object_id: str, name: str, *, reverse: bool)
         "light", "test", object_id, suggested_object_id=object_id, original_name=name
     )
     if reverse:
+        # Home Assistant 2026.12 refuses a label that has not been created.
+        labels = lr.async_get(hass)
+        if labels.async_get_label("reverse") is None:
+            labels.async_create("reverse")
         registry.async_update_entity(entry.entity_id, labels={"reverse"})
     hass.states.async_set(entry.entity_id, "off", {"friendly_name": name})
     async_expose_entity(hass, conversation.DOMAIN, entry.entity_id, True)
