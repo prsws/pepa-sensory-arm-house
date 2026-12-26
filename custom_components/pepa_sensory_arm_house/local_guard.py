@@ -57,7 +57,7 @@ from homeassistant.helpers import intent
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
-from .house_catalog import LABEL_REVERSE
+from .house_catalog import LABEL_REVERSE, async_effective_labels
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -119,7 +119,7 @@ def async_get_local_guard(hass: HomeAssistant) -> LocalGuard:
 
 @callback
 def async_all_reversible(hass: HomeAssistant, states: Iterable[State]) -> bool:
-    """True only if every entity carries the ``reverse`` label.
+    """True only if every entity carries the ``reverse`` label, itself or by its device.
 
     No registry entry, or no label, means not reversible: the guard fails
     closed exactly as the confirmation gate does. An empty target list is not
@@ -130,8 +130,7 @@ def async_all_reversible(hass: HomeAssistant, states: Iterable[State]) -> bool:
     if not entity_ids:
         return False
     for entity_id in entity_ids:
-        entry = registry.async_get(entity_id)
-        if entry is None or LABEL_REVERSE not in entry.labels:
+        if LABEL_REVERSE not in async_effective_labels(hass, registry.async_get(entity_id)):
             return False
     return True
 

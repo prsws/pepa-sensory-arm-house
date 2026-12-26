@@ -296,7 +296,7 @@
         "data_description": {
           "tools_max_calls_per_turn": "Maximum number of tool executions per conversation turn",
           "tools_timeout": "Maximum execution time for each tool call",
-          "confirm_timeout": "How long Pepa waits for a yes or no before an action that cannot be undone (entities without the 'reverse' label). 1 to 60 seconds.",
+          "confirm_timeout": "How long Pepa waits for a yes or no before an action that cannot be undone (the 'reverse' label is on neither the entity nor its device). 1 to 60 seconds.",
           "question_timeout": "How long the language model has to write that yes-or-no question. If it takes longer, the action is cancelled and Pepa says so. 1 to 30 seconds."
         }
       },

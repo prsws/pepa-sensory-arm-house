@@ -20,7 +20,9 @@ When it is refreshed:
 - once Home Assistant has finished starting.
 
 CSV columns: entity_id, name, area, aliases, domain, services, volatile, verify,
-reverse. The first seven are PSA's. The last two come from user-declared labels:
+reverse. The first seven are PSA's. The last two come from user-declared labels.
+A label counts when it is on the entity or on its device (see
+``async_effective_labels``, which the tools and the local guard use too):
 
 - ``verify``: ``true`` when the entity carries the ``verify`` label (slow-acting
   devices whose result must be checked some time after the action is dispatched).
@@ -99,6 +101,23 @@ _DOMAIN_SERVICES: Final[dict[str, str]] = {
 _DEFAULT_SERVICES: Final = "turn_on|turn_off"
 
 
+@callback
+def async_effective_labels(hass: HomeAssistant, entry: er.RegistryEntry | None) -> frozenset[str]:
+    """Return the labels that count for an entity: its own and its device's.
+
+    This is the one rule for ``volatile``, ``verify`` and ``reverse``. Labels on
+    a parent device or on an area do not count. No registry entry means no
+    labels, so whatever asks for ``reverse`` fails closed.
+    """
+    if entry is None:
+        return frozenset()
+    labels = frozenset(entry.labels)
+    if entry.device_id is None:
+        return labels
+    device = dr.async_get(hass).async_get(entry.device_id)
+    return labels if device is None else labels | device.labels
+
+
 def services_for_domain(domain: str) -> str:
     """Return the pipe-delimited services offered for a domain."""
     return _DOMAIN_SERVICES.get(domain, _DEFAULT_SERVICES)
@@ -147,9 +166,10 @@ def build_catalog_csv(hass: HomeAssistant, exposed: frozenset[str]) -> tuple[str
             # entries (computed-name markers) that are not words to match.
             aliases = "|".join(sorted(a for a in entry.aliases if isinstance(a, str)))
 
-            volatile = LABEL_VOLATILE in entry.labels
-            verify = LABEL_VERIFY in entry.labels
-            reverse = LABEL_REVERSE in entry.labels
+            labels = async_effective_labels(hass, entry)
+            volatile = LABEL_VOLATILE in labels
+            verify = LABEL_VERIFY in labels
+            reverse = LABEL_REVERSE in labels
 
         domain = entity_id.split(".", 1)[0]
         rows.append(

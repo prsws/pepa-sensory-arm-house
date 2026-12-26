@@ -390,7 +390,7 @@ class TestHaControlHolds:
         hass.states.get.side_effect = states.get
         hass.services.async_call = AsyncMock()
         registry = MagicMock()
-        registry.async_get.return_value = SimpleNamespace(labels=set(labels))
+        registry.async_get.return_value = SimpleNamespace(labels=set(labels), device_id=None)
         tool = HomeAssistantControlTool(
             hass, exposed if exposed is not None else {GATE}, confirm_timeout=confirm_timeout
         )
@@ -461,8 +461,10 @@ class TestHaControlHolds:
         hass.states.get.side_effect = {GATE: gate, "light.sala": lamp}.get
         with registry_patch as registry:
             registry.return_value.async_get.side_effect = {
-                GATE: SimpleNamespace(labels=set(), aliases={"marquesina", object()}),
-                "light.sala": SimpleNamespace(labels=set(), aliases={"lámpara"}),
+                GATE: SimpleNamespace(
+                    labels=set(), device_id=None, aliases={"marquesina", object()}
+                ),
+                "light.sala": SimpleNamespace(labels=set(), device_id=None, aliases={"lámpara"}),
             }.get
             facts = tool._question_facts("turn_off", GATE, {"position": 30})
         assert (facts.name, facts.aliases) == ("Portón", ("marquesina",))

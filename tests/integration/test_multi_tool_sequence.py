@@ -60,7 +60,7 @@ def reversible_entities():
     controlled entities must act without asking first.
     """
     registry = MagicMock()
-    registry.async_get.return_value = MagicMock(labels={"reverse"})
+    registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
     with patch(
         "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get",
         return_value=registry,

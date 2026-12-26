@@ -253,7 +253,7 @@ class TestHaControlStartsVerify:
     def _tool(self, house, labels):
         tool = HomeAssistantControlTool(house.hass)
         registry = MagicMock()
-        registry.async_get.return_value = SimpleNamespace(labels=set(labels))
+        registry.async_get.return_value = SimpleNamespace(labels=set(labels), device_id=None)
         house.hass.states.get.side_effect = house.states.get
         house.hass.services.async_call = MagicMock(return_value=_done())
         return tool, patch(
