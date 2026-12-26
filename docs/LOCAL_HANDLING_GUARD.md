@@ -14,7 +14,7 @@ The setting belongs to the pipeline, not to this integration, and it is on by de
 
 From the moment the integration is installed, with no setup, it guards Home Assistant's local handling of requests that come through a pipeline whose agent is this integration:
 
-- **An action on things that can be undone runs locally, as fast as before.** Every target of the action carries the `reverse` label.
+- **An action on things that can be undone runs locally, as fast as before.** Every target of the action carries the `reverse` label, on the entity or on its device.
 - **Any other action is handed to Pepa.** Home Assistant does not act; the request goes on to this integration's agent, which holds the action and asks for a yes, exactly as it does today.
 - **Questions answer locally.** Reading a state, the temperature, the time or the date does not change anything.
 - **Everything else goes to Pepa.** An intent the guard does not know, including one a later Home Assistant release adds, is handed to Pepa. The guard fails closed.
@@ -49,7 +49,7 @@ When Pepa's conversation entity is added, the integration wraps the intent handl
 
 For a request through a Pepa pipeline, there are two kinds of handler:
 
-- **Service intents** (`intent.DynamicServiceIntentHandler` and its subclasses): turn on, turn off and toggle, and the light, fan, cover, media player, vacuum and lawn mower intents built on it. All matched entities are known in `async_handle_states(...)` before any service is called. The guard checks each entity's labels there. If every one carries `reverse`, the handler continues. If any does not, the guard raises `intent.MatchFailedError` before anything is called, and the whole request goes to Pepa. A mixed request, such as the lamp and the air conditioner together, goes to Pepa as a whole.
+- **Service intents** (`intent.DynamicServiceIntentHandler` and its subclasses): turn on, turn off and toggle, and the light, fan, cover, media player, vacuum and lawn mower intents built on it. All matched entities are known in `async_handle_states(...)` before any service is called. The guard checks each entity's labels there, together with those of its device. If every one carries `reverse`, the handler continues. If any does not, the guard raises `intent.MatchFailedError` before anything is called, and the whole request goes to Pepa. A mixed request, such as the lamp and the air conditioner together, goes to Pepa as a whole.
 - **All other intents** (`intent.IntentHandler` subclasses that resolve and act inside their own `async_handle`, such as setting a thermostat or a humidifier). These have no common point before acting. The guard lets only a fixed list of read intents through and hands every other intent to Pepa.
 
 The read list is the intents that only answer a question: `HassGetState`, `HassClimateGetTemperature`, `HassGetCurrentTime`, `HassGetCurrentDate`, the weather intent and `HassNevermind`. The exact names are checked against the Home Assistant version at implementation; anything not on the list goes to Pepa.
@@ -67,13 +67,13 @@ The guard depends on Home Assistant internals: the order of the pipeline steps, 
 
 Automations with a sentence trigger run before everything, act directly and are not intents, so the guard cannot see them. They are written by the household, and an existing house may already have some.
 
-The onboarding wizard, when it is run, offers to scan the existing automations for sentence triggers that act on entities without the `reverse` label. It reports what it finds and asks the person what to do. If the person skips the scan, or never runs the wizard, the integration tells them once that Home Assistant's defaults apply to sentence-trigger automations: they act without asking.
+The onboarding wizard, when it is run, offers to scan the existing automations for sentence triggers that act on entities without the `reverse` label (on the entity or its device). It reports what it finds and asks the person what to do. If the person skips the scan, or never runs the wizard, the integration tells them once that Home Assistant's defaults apply to sentence-trigger automations: they act without asking.
 
 A watcher in the Self-Monitor arm is planned to flag, afterwards, any action on an entity without the `reverse` label that was not preceded by a confirmed `pepa_confirm`.
 
 ## Setup
 
-The setup dialog explains the guard in a few lines: with Pepa's pipelines, Home Assistant still answers questions and acts on what can be undone straight away; anything else is passed to Pepa, which asks first. Labelling the entities that can be undone with `reverse` is what makes more actions fast.
+The setup dialog explains the guard in a few lines: with Pepa's pipelines, Home Assistant still answers questions and acts on what can be undone straight away; anything else is passed to Pepa, which asks first. Labelling the entities or devices that can be undone with `reverse` is what makes more actions fast.
 
 ## Seeing it work
 

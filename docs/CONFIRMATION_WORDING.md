@@ -4,7 +4,7 @@ Status: built, not yet tried on the test install. Design decided on 10 November 
 
 ## The problem
 
-Pepa holds any action on an entity without the `reverse` label and asks a yes-or-no question first. Code decides whether the answer is a yes ([`confirmation.py`](../custom_components/pepa_sensory_arm_house/confirmation.py)), but the language model writes the question, and before this check nothing read it. On the test install, the model had:
+Pepa holds any action on an entity without the `reverse` label (on the entity or its device) and asks a yes-or-no question first. Code decides whether the answer is a yes ([`confirmation.py`](../custom_components/pepa_sensory_arm_house/confirmation.py)), but the language model writes the question, and before this check nothing read it. On the test install, the model had:
 
 - asked in English on the Spanish assistant;
 - said "I have sent the command" or "The Office Fan is turning off" about an action that was only held;

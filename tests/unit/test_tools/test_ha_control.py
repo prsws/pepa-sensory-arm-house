@@ -93,7 +93,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             # Start with light off
@@ -150,7 +150,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_switch_state
@@ -175,7 +175,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -199,7 +199,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -230,7 +230,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -257,7 +257,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_climate_state
@@ -285,7 +285,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_climate_state
@@ -356,7 +356,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -407,7 +407,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -473,7 +473,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -495,7 +495,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -518,7 +518,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_climate_state
@@ -660,7 +660,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = sample_light_state
@@ -736,7 +736,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = cover_state
@@ -889,7 +889,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -929,7 +929,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -970,7 +970,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -1008,7 +1008,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -1044,7 +1044,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -1080,7 +1080,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -1116,7 +1116,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state
@@ -1152,7 +1152,7 @@ class TestHomeAssistantControlTool:
             "custom_components.pepa_sensory_arm_house.tools.ha_control.er.async_get"
         ) as mock_er:
             mock_registry = MagicMock()
-            mock_registry.async_get.return_value = MagicMock(labels={"reverse"})
+            mock_registry.async_get.return_value = MagicMock(labels={"reverse"}, device_id=None)
             mock_er.return_value = mock_registry
 
             mock_hass.states.get.return_value = climate_state

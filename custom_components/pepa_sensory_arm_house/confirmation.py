@@ -1,7 +1,7 @@
 """Ask before acting on what cannot be undone.
 
-An entity is reversible only when it carries the user-declared ``reverse``
-label. Without it the entity is not reversible: that is Pepa's default, so a new
+An entity is reversible only when it, or its device, carries the user-declared
+``reverse`` label. Without it the entity is not reversible: that is Pepa's default, so a new
 or forgotten device fails closed.
 
 For an entity that is not reversible, ``ha_control`` does not call the service.

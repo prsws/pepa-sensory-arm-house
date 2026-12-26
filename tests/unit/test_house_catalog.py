@@ -75,7 +75,7 @@ def house():
     house = FakeHouse()
     house.areas["sala"] = SimpleNamespace(name="Sala")
     house.areas["carport"] = SimpleNamespace(name="Carport")
-    house.devices["dev_gate"] = SimpleNamespace(area_id="carport")
+    house.devices["dev_gate"] = SimpleNamespace(area_id="carport", labels=set())
     house.add(
         "light.sala_techo",
         "Luz del techo",
@@ -184,6 +184,17 @@ class TestBuildCatalogCsv:
         text, _ = _build(house)
         row = next(r for r in text.split("\n") if r.startswith("light.yaml_only"))
         assert row.split(",")[-1] == "false"
+
+    @pytest.mark.parametrize("label", ["volatile", "verify", "reverse"])
+    def test_device_label_fills_the_same_column(self, house, label):
+        house.entries["cover.porton"].labels.clear()
+        house.devices["dev_gate"].labels.add(label)
+        text, _ = _build(house)
+        row = next(r for r in text.split("\n") if r.startswith("cover.porton"))
+        flags = dict(zip(CSV_COLUMNS[-3:], row.split(",")[-3:]))
+        assert flags == {
+            name: "true" if name == label else "false" for name in ("volatile", "verify", "reverse")
+        }
 
     def test_same_house_same_bytes(self, house):
         assert _build(house) == _build(house)

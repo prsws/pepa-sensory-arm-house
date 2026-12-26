@@ -33,7 +33,7 @@ from ..const import (
 )
 from ..exceptions import PermissionDenied, ToolExecutionError, ValidationError
 from ..held_turn import current_turn
-from ..house_catalog import LABEL_REVERSE, LABEL_VERIFY
+from ..house_catalog import LABEL_REVERSE, LABEL_VERIFY, async_effective_labels
 from ..question_check import QuestionFacts, build_facts
 from ..request_origin import current_origin
 from ..verify import (
@@ -262,10 +262,10 @@ class HomeAssistantControlTool(BaseTool):
                     f"Use ha_query with wildcards to search for entities."
                 )
 
-        # Reversible only with the user-declared "reverse" label; anything else
-        # (no label, or no registry entry) is not reversible and is held until
-        # the user confirms it. See confirmation.py.
-        if registry_entry is None or LABEL_REVERSE not in registry_entry.labels:
+        # Reversible only with the user-declared "reverse" label, on the entity or
+        # its device; anything else (no label, or no registry entry) is not
+        # reversible and is held until the user confirms it. See confirmation.py.
+        if LABEL_REVERSE not in async_effective_labels(self.hass, registry_entry):
             return async_get_confirmation_gate(self.hass).async_hold(
                 HeldAction(
                     entity_id=entity_id,
@@ -347,8 +347,9 @@ class HomeAssistantControlTool(BaseTool):
         registry_entry: er.RegistryEntry | None,
     ) -> dict[str, Any]:
         """Call the service and build the result for the model."""
-        # Slow-acting devices carry the user-declared "verify" label.
-        needs_verify = registry_entry is not None and LABEL_VERIFY in registry_entry.labels
+        # Slow-acting devices carry the user-declared "verify" label, on the
+        # entity or the device.
+        needs_verify = LABEL_VERIFY in async_effective_labels(self.hass, registry_entry)
         previous = self.hass.states.get(entity_id)
         previous_state = previous.state if previous else None
 
