@@ -29,11 +29,17 @@ from custom_components.pepa_sensory_arm_house.confirmation import (
     DECISION_YES,
     EVENT_PEPA_CONFIRM,
     ConfirmationGate,
+    HeldAction,
     ModelReplyDecider,
     WordListDecider,
+    async_get_confirmation_gate,
+    cancelled_sentence,
+    clamp_question_timeout,
     clamp_timeout,
     normalize,
 )
+from custom_components.pepa_sensory_arm_house.held_turn import held_turn
+from custom_components.pepa_sensory_arm_house.question_check import build_facts
 from custom_components.pepa_sensory_arm_house.request_origin import (
     CHANNEL_CONVERSATION,
     CHANNEL_SATELLITE,
@@ -215,6 +221,34 @@ class TestWords:
     async def test_word_list(self, hass, text, expected):
         assert await WordListDecider(hass).async_decide(text, "es") == expected
 
+    @pytest.mark.parametrize(("value", "expected"), [(None, 5), ("x", 5), (0, 1), (7, 7), (99, 30)])
+    def test_clamp_question_timeout(self, value, expected):
+        assert clamp_question_timeout(value) == expected
+
+    @pytest.mark.parametrize(
+        ("language", "names", "too_many", "expected"),
+        [
+            ("es", ["X"], False, "No hice nada con X. Pídemelo otra vez."),
+            ("en", ["X"], False, "I didn't do anything with X. Please ask me again."),
+            ("es", ["X", "Y"], True, "No hice nada con X ni con Y. Pídeme una cosa a la vez."),
+            (
+                "en",
+                ["X", "Y"],
+                True,
+                "I didn't do anything with X or Y. Please ask me for one thing at a time.",
+            ),
+            (
+                "es",
+                ["X", "Y", "Z"],
+                True,
+                "No hice nada con X, con Y ni con Z. Pídeme una cosa a la vez.",
+            ),
+            ("es", ["X", "X"], True, "No hice nada con X. Pídeme una cosa a la vez."),
+        ],
+    )
+    def test_cancelled_sentence(self, language, names, too_many, expected):
+        assert cancelled_sentence(language, names, too_many=too_many) == expected
+
     def test_word_file_loads_as_text(self, hass):
         """Unquoted yes/no would load as booleans; every entry must stay text."""
         yes, no = WordListDecider(hass)._load()
@@ -228,39 +262,68 @@ class TestWords:
 
 
 class TestConfirmationGate:
-    def _hold(self, hass, origin, run=None, timeout_s=None):
-        gate = ConfirmationGate(hass)
-        run = run or AsyncMock(return_value={"success": True})
-        result = gate.async_hold(
-            origin=origin,
+    def _held(self, run=None, timeout_s=None):
+        return HeldAction(
             entity_id=GATE,
-            name="Portón",
             action="turn_on",
-            run=run,
+            parameters={},
+            facts=build_facts(entity_id=GATE, name="Portón", action="turn_on"),
+            run=run or AsyncMock(return_value={"success": True}),
             timeout_s=timeout_s,
         )
-        return gate, run, result
+
+    def _hold(self, hass, origin, run=None, timeout_s=None):
+        """Hold an action and wait for the answer, as after a question that passed."""
+        gate = async_get_confirmation_gate(hass)
+        held = self._held(run, timeout_s)
+        with held_turn(hass, origin) as turn:
+            result = gate.async_hold(held, turn, origin)
+            hass.bus.async_fire.reset_mock()
+            turn._held = []  # only the gate is under test here, not the turn
+        gate.async_await_answer(held, origin)
+        return gate, held.run, result
 
     def test_service_channel_is_refused(self, hass, timers):
-        _, run, result = self._hold(hass, SERVICE)
+        held = self._held()
+        with held_turn(hass, SERVICE) as turn:
+            result = ConfirmationGate(hass).async_hold(held, turn, SERVICE)
+            assert not turn.holding
         assert result["success"] is False
         assert result["confirmation_required"] is True
         assert "nobody can confirm" in result["message"]
         assert [e["outcome"] for e in _events(hass)] == ["refused"]
-        run.assert_not_called()
+        held.run.assert_not_called()
+
+    def test_refused_outside_a_turn(self, hass, timers):
+        """Without a turn nobody checks the question, so nothing may be held."""
+        result = ConfirmationGate(hass).async_hold(self._held(), None, SATELLITE)
+        assert "nobody can confirm" in result["message"]
+        assert [e["outcome"] for e in _events(hass)] == ["refused"]
 
     def test_held_and_the_model_is_told_to_ask(self, hass, timers):
-        _, run, result = self._hold(hass, SATELLITE)
-        assert result["confirmation_required"] is True
-        assert "yes-or-no question" in result["message"]
-        assert "Do not call ha_control again" in result["message"]
-        assert timers.delays == [CONFIRM_TIMEOUT_DEFAULT]
-        event = _events(hass)[0]
+        held = self._held()
+        with held_turn(hass, SATELLITE) as turn:
+            result = ConfirmationGate(hass).async_hold(held, turn, SATELLITE)
+            assert turn.holding
+            assert result["confirmation_required"] is True
+            assert "yes-or-no question in Spanish" in result["message"]
+            assert '"Portón"' in result["message"]
+            assert "open it" in result["message"]
+            assert "Do not call ha_control again" in result["message"]
+            assert "reversible" not in result["message"]
+            # Nothing is awaited until the question has passed.
+            assert timers.delays == []
+            assert not async_get_awaiting_replies(hass).is_awaiting(SATELLITE)
+            (event,) = _events(hass)
         assert event["outcome"] == "held"
         assert event["entity_id"] == GATE
         assert event["satellite_id"] == "assist_satellite.sala"
-        assert event["timeout_s"] == CONFIRM_TIMEOUT_DEFAULT
-        run.assert_not_called()
+        assert "timeout_s" not in event
+        held.run.assert_not_called()
+
+    def test_default_wait(self, hass, timers):
+        self._hold(hass, SATELLITE)
+        assert timers.delays == [CONFIRM_TIMEOUT_DEFAULT]
 
     def test_timeout_is_clamped(self, hass, timers):
         self._hold(hass, SATELLITE, timeout_s=300)
@@ -271,7 +334,7 @@ class TestConfirmationGate:
         speech = await async_get_awaiting_replies(hass).async_answer(SATELLITE, "Sí.")
         run.assert_awaited_once()
         assert speech == "Listo."
-        assert [e["outcome"] for e in _events(hass)] == ["held", "confirmed"]
+        assert [e["outcome"] for e in _events(hass)] == ["confirmed"]
 
     async def test_yes_on_a_verify_entity_says_it_started(self, hass, timers):
         run = AsyncMock(return_value={"success": True, "verification": "pending"})
@@ -346,8 +409,12 @@ class TestHaControlHolds:
     async def test_unlabelled_entity_is_held_then_confirmed(self, hass, timers):
         tool, registry_patch = self._tool(hass, [], confirm_timeout=lambda: 30)
         with registry_patch:
-            with request_origin(SATELLITE):
+            with request_origin(SATELLITE), held_turn(hass, SATELLITE) as turn:
                 result = await tool.execute(action="turn_on", entity_id=GATE)
+                question = "¿Quieres que abra Portón?"
+                assert await turn.async_review(question) == question
+                assert timers.delays == []
+                turn.async_finish(question)
             assert result["confirmation_required"] is True
             assert "Portón" in result["message"]
             assert timers.delays == [30]
@@ -363,8 +430,9 @@ class TestHaControlHolds:
         exposed = {GATE}
         tool, registry_patch = self._tool(hass, [], exposed=exposed)
         with registry_patch:
-            with request_origin(SATELLITE):
+            with request_origin(SATELLITE), held_turn(hass, SATELLITE) as turn:
                 await tool.execute(action="turn_on", entity_id=GATE)
+                turn.async_finish(await turn.async_review("¿Quieres que abra Portón?"))
             exposed.clear()
             with request_origin(SATELLITE):
                 speech = await async_get_awaiting_replies(hass).async_answer(SATELLITE, "sí")
@@ -383,6 +451,24 @@ class TestHaControlHolds:
         assert confirmation.CONFIRM_TIMEOUT_DEFAULT == 10
         tool, _ = self._tool(hass, [])
         assert tool._confirm_timeout_s() == 10
+        assert tool._question_timeout_s() == 5
+
+    def test_question_facts(self, hass, timers):
+        """The question may use an alias, and must not name another device."""
+        tool, registry_patch = self._tool(hass, [], exposed={GATE, "light.sala"})
+        lamp = State("light.sala", "off", {"friendly_name": "Luz Sala"})
+        gate = hass.states.get(GATE)
+        hass.states.get.side_effect = {GATE: gate, "light.sala": lamp}.get
+        with registry_patch as registry:
+            registry.return_value.async_get.side_effect = {
+                GATE: SimpleNamespace(labels=set(), aliases={"marquesina", object()}),
+                "light.sala": SimpleNamespace(labels=set(), aliases={"lámpara"}),
+            }.get
+            facts = tool._question_facts("turn_off", GATE, {"position": 30})
+        assert (facts.name, facts.aliases) == ("Portón", ("marquesina",))
+        assert set(facts.other_names) == {"Luz Sala", "lámpara"}
+        assert facts.actions == ("close",)
+        assert facts.numbers == (30.0,)
 
 
 SHOULD_EXPOSE = "homeassistant.components.homeassistant.exposed_entities.async_should_expose"

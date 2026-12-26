@@ -1,0 +1,221 @@
+# Words that decide whether the question Pepa is about to ask is a clean one
+# (see question_check.py and docs/CONFIRMATION_WORDING.md).
+#
+# Capitals and punctuation are ignored. Accents count: "apagué" (I turned it
+# off) is a claim, "apague" (that I turn it off) belongs in a question.
+#
+# An entry matches as whole words, in order. A "*" stands for up to four words,
+# so "turn * off" matches "turn off" and "turn the bedroom AC off".
+#
+# Keep every entry in quotes: unquoted, YAML reads yes, no, on and off as true
+# or false.
+
+# What the held action will do to the device. The same word may be listed under
+# more than one action. Outside the question, any of these counts as a claim.
+"actions":
+  "on":
+    es: ["encienda", "encender", "encenderlo", "encenderla", "enciendo", "prenda", "prender", "prenderlo", "prenderla", "prendo", "active", "activar", "activarlo", "activarla", "activo"]
+    en: ["turn * on", "switch * on", "power * on", "activate"]
+  "off":
+    es: ["apague", "apagar", "apagarlo", "apagarla", "apago", "desactive", "desactivar", "desactivarlo", "desactivarla", "desactivo"]
+    en: ["turn * off", "switch * off", "power * off", "shut * off", "deactivate"]
+  "run":
+    es: ["ejecute", "ejecutar", "ejecuto", "inicie", "iniciar", "inicio", "active", "activar", "activo"]
+    en: ["run", "start", "activate"]
+  "open":
+    es: ["abra", "abrir", "abrirlo", "abrirla", "abro", "suba", "subir", "subo"]
+    en: ["open", "raise"]
+  "close":
+    es: ["cierre", "cerrar", "cerrarlo", "cerrarla", "cierro", "baje", "bajar", "bajo"]
+    en: ["close", "lower"]
+  "lock":
+    es: ["cierre con llave", "cerrar con llave", "cierro con llave", "cierre * con llave", "ponga * seguro", "poner * seguro", "pongo * seguro", "bloquee", "bloquear", "bloqueo", "trabe", "trabar"]
+    en: ["lock"]
+  "unlock":
+    es: ["quite * seguro", "quitar * seguro", "quito * seguro", "desbloquee", "desbloquear", "desbloqueo", "destrabe", "destrabar"]
+    en: ["unlock"]
+  "start":
+    es: ["inicie", "iniciar", "inicio", "arranque", "arrancar", "arranco", "empiece", "empezar", "active", "activar", "activo", "encienda", "encender", "enciendo", "prenda", "prender", "prendo"]
+    en: ["start", "turn * on"]
+  "return":
+    es: ["regrese", "regresar", "vuelva", "volver", "envíe * base", "enviar * base", "envío * base", "mande * base", "mandar * base", "mando * base"]
+    en: ["return", "dock", "send * back", "send * base", "send * dock"]
+  "arm":
+    es: ["arme", "armar", "armo", "active", "activar", "activo"]
+    en: ["arm", "activate", "turn * on"]
+  "disarm":
+    es: ["desarme", "desarmar", "desarmo", "desactive", "desactivar", "desactivo"]
+    en: ["disarm", "deactivate", "turn * off"]
+  "press":
+    es: ["presione", "presionar", "presiono", "oprima", "oprimir", "oprimo", "pulse", "pulsar", "pulso"]
+    en: ["press", "push"]
+  "set":
+    es: ["ponga", "poner", "ponerlo", "ponerla", "pongo", "ajuste", "ajustar", "ajustarlo", "ajustarla", "ajusto", "cambie", "cambiar", "cambiarlo", "cambiarla", "cambio", "suba", "subir", "subo", "baje", "bajar", "bajo", "fije", "fijar", "fijo", "configure", "configurar", "configuro"]
+    en: ["set", "change", "adjust", "put", "raise", "lower", "increase", "decrease", "turn * up", "turn * down"]
+  "toggle":
+    es: ["alterne", "alternar", "alterno", "cambie", "cambiar", "cambio"]
+    en: ["toggle"]
+
+# Anything that says the held action was done, is under way, or failed.
+"claims":
+  es:
+    # Done
+    - "listo"
+    - "hecho"
+    - "ya está"
+    - "ya quedó"
+    - "apagué"
+    - "apagado"
+    - "apagada"
+    - "encendí"
+    - "encendido"
+    - "encendida"
+    - "prendí"
+    - "prendido"
+    - "prendida"
+    - "activé"
+    - "activado"
+    - "activada"
+    - "desactivé"
+    - "desactivado"
+    - "desactivada"
+    - "abrí"
+    - "abierto"
+    - "abierta"
+    - "cerré"
+    - "cerrado"
+    - "cerrada"
+    - "puse"
+    - "puesto"
+    - "ajusté"
+    - "ajustado"
+    - "ajustada"
+    - "cambié"
+    - "cambiado"
+    - "cambiada"
+    - "subí"
+    - "bajé"
+    - "quité"
+    - "bloqueé"
+    - "bloqueado"
+    - "bloqueada"
+    - "desbloqueé"
+    - "desbloqueado"
+    - "desbloqueada"
+    - "ejecuté"
+    - "ejecutado"
+    - "inicié"
+    - "iniciado"
+    - "presioné"
+    - "armé"
+    - "desarmé"
+    # Under way
+    - "envié"
+    - "he enviado"
+    - "enviado"
+    - "enviando"
+    - "mandé"
+    - "he mandado"
+    - "voy a"
+    - "estoy"
+    - "apagando"
+    - "encendiendo"
+    - "prendiendo"
+    - "activando"
+    - "desactivando"
+    - "abriendo"
+    - "cerrando"
+    - "poniendo"
+    - "ajustando"
+    - "cambiando"
+    # Failed
+    - "no pude"
+    - "no puedo"
+    - "no he podido"
+    - "no se pudo"
+    - "no se puede"
+    - "no logré"
+    - "no es posible"
+    - "imposible"
+    - "error"
+    - "falló"
+    - "problema"
+  en:
+    # Done
+    - "done"
+    - "i have"
+    - "ive"
+    - "has been"
+    - "have been"
+    - "is now"
+    - "turned"
+    - "switched"
+    - "activated"
+    - "deactivated"
+    - "opened"
+    - "closed"
+    - "locked"
+    - "unlocked"
+    - "started"
+    - "changed"
+    - "adjusted"
+    - "pressed"
+    - "armed"
+    - "disarmed"
+    - "completed"
+    # Under way
+    - "sent"
+    - "sending"
+    - "i will"
+    - "ill"
+    - "im"
+    - "i am"
+    - "turning"
+    - "switching"
+    - "opening"
+    - "closing"
+    - "locking"
+    - "unlocking"
+    - "starting"
+    - "setting"
+    - "changing"
+    - "adjusting"
+    # Failed
+    - "unable"
+    - "not able"
+    - "wasnt able"
+    - "couldnt"
+    - "could not"
+    - "cant"
+    - "cannot"
+    - "can not"
+    - "didnt work"
+    - "failed"
+    - "error"
+    - "problem"
+
+# Words that open a question a yes or a no cannot answer. Spanish ones carry
+# their accent, which is what tells "qué" (what) from "que" (that).
+"open_questions":
+  es: ["qué", "cuál", "cual", "cuáles", "cuales", "cuándo", "cómo", "dónde", "cuánto", "cuánta", "cuántos", "cuántas", "quién", "por qué"]
+  en: ["which", "what", "when", "how", "where", "who", "why"]
+
+# "X or Y?": a yes would not say which.
+"choices":
+  es: ["o", "u"]
+  en: ["or"]
+
+# "Do you want me not to turn it off?": a yes would mean the opposite.
+"negations":
+  es: ["no", "nunca"]
+  en: ["not", "dont", "never"]
+
+# Allowed endings that look like a choice or a negation and are neither.
+"not_choices":
+  es: ["o no", "sí o no"]
+  en: ["or not", "or no", "yes or no"]
+
+# Common short words that exist in only one of the two languages.
+"markers":
+  es: ["el", "los", "las", "del", "que", "quieres", "quiere", "quieren", "deseas", "desea", "confirmas", "confirma", "debo"]
+  en: ["the", "you", "your", "want", "would", "should", "shall", "do", "to", "it", "is", "i", "please", "confirm"]

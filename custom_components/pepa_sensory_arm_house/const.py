@@ -119,6 +119,8 @@ CONF_STREAMING_ENABLED: Final = "streaming_enabled"
 CONF_CONTINUE_CONVERSATION: Final = "continue_conversation"
 # Seconds to wait for the user to confirm an action that cannot be undone (1-60).
 CONF_CONFIRM_TIMEOUT: Final = "confirm_timeout"
+# Seconds the model has to write that question before the action is cancelled (1-30).
+CONF_QUESTION_TIMEOUT: Final = "question_timeout"
 CONF_SESSION_TIMEOUT: Final = "session_timeout"
 CONF_SESSION_PERSISTENCE_ENABLED: Final = "session_persistence_enabled"
 
@@ -252,6 +254,7 @@ DEFAULT_STREAMING_ENABLED: Final = False
 # Default values - Conversation Session
 DEFAULT_CONTINUE_CONVERSATION: Final = False
 DEFAULT_CONFIRM_TIMEOUT: Final = 10
+DEFAULT_QUESTION_TIMEOUT: Final = 5
 DEFAULT_SESSION_TIMEOUT: Final = 3600  # 1 hour in seconds
 DEFAULT_SESSION_PERSISTENCE_ENABLED: Final = True
 
