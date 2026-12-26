@@ -5,7 +5,7 @@ from typing import Final
 # Domain and component info
 DOMAIN: Final = "pepa_sensory_arm_house"
 DEFAULT_NAME: Final = "Pepa Sensory Arm House"
-VERSION: Final = "1.0.2-alpha"
+VERSION: Final = "1.0.3-alpha"
 
 # Configuration keys - LLM Configuration
 CONF_LLM_BASE_URL: Final = "llm_base_url"
