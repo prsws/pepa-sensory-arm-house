@@ -90,7 +90,7 @@ Pepa's rule is that nothing leaves the house. The inherited code can talk to clo
 
 **Required**
 
-- Home Assistant 2026.11 or later (the minimum declared in `hacs.json` and the version the tests run against, on Python 3.14). Earlier versions are not supported: 2026.11 changed how tool results pass through the conversation, and this integration uses the new form. On an earlier Home Assistant, stay on the earlier [`pepa-sensory-arm`](https://github.com/prsws/pepa-sensory-arm).
+- Home Assistant 2026.11 or later (the minimum declared in `hacs.json`). The tests run against 2026.12.3 on Python 3.14. Earlier versions are not supported: 2026.11 changed how tool results pass through the conversation, and this integration uses the new form. On an earlier Home Assistant, stay on the earlier [`pepa-sensory-arm`](https://github.com/prsws/pepa-sensory-arm).
 - `aiohttp >= 3.9.0` (included with Home Assistant)
 
 **Optional**

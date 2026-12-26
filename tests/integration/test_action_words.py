@@ -3,6 +3,7 @@
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import label_registry as lr
 from pytest_homeassistant.common import async_mock_service
 
 from custom_components.pepa_sensory_arm_house.action_words import async_get_action_words
@@ -48,6 +49,8 @@ async def fan(hass: HomeAssistant) -> str:
     entry = registry.async_get_or_create(
         "fan", "test", "sala", suggested_object_id="sala", original_name="Abanico Sala"
     )
+    # Home Assistant 2026.12 refuses a label that has not been created.
+    lr.async_get(hass).async_create("reverse")
     registry.async_update_entity(entry.entity_id, labels={"reverse"})
     hass.states.async_set(entry.entity_id, "on", {"friendly_name": "Abanico Sala"})
     return entry.entity_id

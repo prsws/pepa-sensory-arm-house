@@ -168,7 +168,11 @@ def setup_test_hass_mocks(test_hass: HomeAssistant):
     test_hass.config_entries = MagicMock()
     test_hass.config_entries.async_reload = AsyncMock()
 
-    yield
+    # From 2026.12, Home Assistant warns that the agent is not a ConversationEntity
+    # (it stops working in 2027.6). That warning needs a real Home Assistant, not
+    # this mock. Remove this patch once the agent is a ConversationEntity.
+    with patch("homeassistant.helpers.frame.report_usage"):
+        yield
 
 
 @pytest.mark.integration

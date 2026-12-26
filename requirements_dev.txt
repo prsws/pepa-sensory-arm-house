@@ -1,14 +1,18 @@
 # Testing
 pytest>=7.4.0
 
-# DNS resolver: Home Assistant 2026.11 uses aiodns 4.x, which needs pycares 5.2.1 or later
+# DNS resolver: Home Assistant 2026.12 uses aiodns 4.x, which needs pycares 5.2.1 or later
 pycares>=5.2.1
 pytest-xdist>=3.5.0
 pytest-asyncio>=0.21.0
 pytest-cov>=4.1.0
 # Home Assistant's own test package (replaces pytest-homeassistant-custom-component,
 # which stopped at 2026.10.4). It pins Home Assistant exactly: upgrade the two together.
-pytest-homeassistant==2026.11.0
+pytest-homeassistant==2026.12.3
+# pytest-homeassistant patches habluetooth's internals, but pins it only in its
+# "bluetooth" extra. Left loose, pip installs a newer major version and every test
+# fails at setup. Must match Home Assistant's own package_constraints.txt.
+habluetooth==7.2.1
 pytest-timeout>=2.1.0
 
 # Code Quality
@@ -30,12 +34,12 @@ pre-commit>=3.3.0
 
 # Home Assistant (for testing)
 # Pinned to specific version to ensure dependency compatibility
-homeassistant==2026.11.0
-# hassil and home-assistant-intents must match what homeassistant 2026.11.0 pins in
+homeassistant==2026.12.3
+# hassil and home-assistant-intents must match what homeassistant 2026.12.3 pins in
 # its conversation component (pip does not enforce those pins); a mismatch makes
 # importing homeassistant.components.conversation fail during test collection.
-hassil==3.12.1
-home-assistant-intents==2026.10.27
+hassil==3.13.1
+home-assistant-intents==2026.12.1
 gazetteer-matcher==1.1.0
 
 # Optional dependencies (for testing optional features)
