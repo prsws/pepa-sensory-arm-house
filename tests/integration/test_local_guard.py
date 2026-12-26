@@ -28,7 +28,7 @@ from custom_components.pepa_sensory_arm_house.local_guard import (
     async_report,
 )
 
-PEPA_AGENT_ID = "01PEPAAGENTENTRYID0000000"
+PEPA_AGENT_ID = "conversation.pepa"
 OTHER_AGENT_ID = "conversation.someone_else"
 
 

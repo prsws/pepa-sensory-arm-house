@@ -327,6 +327,7 @@ custom_components/pepa_sensory_arm_house/
 │   ├── schemas.py            # Validation schemas
 │   └── validators.py         # Field validators
 ├── context_manager.py         # Context orchestration
+├── conversation.py            # Conversation entity (Home Assistant's entry point)
 ├── conversation_history.py    # History management
 ├── conversation_session.py    # Session persistence
 ├── tool_handler.py            # Tool execution
@@ -354,7 +355,7 @@ custom_components/pepa_sensory_arm_house/
 - Support both streaming and synchronous response modes
 
 **Key Methods**:
-- `async_process()`: Main entry point from Home Assistant
+- `async_process()`: Processes one turn, called by the conversation entity
 - `process_message()`: Direct message processing
 - `_process_conversation()`: Tool calling loop implementation
 - `_build_system_prompt()`: Construct system prompt with context
@@ -363,7 +364,7 @@ custom_components/pepa_sensory_arm_house/
 - `LLMMixin`: LLM API communication
 - `StreamingMixin`: Real-time streaming responses
 - `MemoryExtractionMixin`: Automatic memory extraction
-- `AbstractConversationAgent`: Home Assistant integration
+- `AbstractConversationAgent`: Home Assistant's interface for processing a turn
 
 ---
 
@@ -589,7 +590,7 @@ flowchart TD
 
 ### Home Assistant Integration
 
-1. **Conversation Platform**: Registers as `AbstractConversationAgent`
+1. **Conversation Platform**: A `ConversationEntity` (`conversation.py`) that hands each turn to `HomeAgent`, switches the [local handling guard](LOCAL_HANDLING_GUARD.md) on and off, and records replies in Home Assistant's chat log
 2. **Entity Registry**: Accesses entity states and metadata
 3. **Service Calls**: Executes Home Assistant services via tools
 4. **Storage**: Uses `Store` helper for persistence

@@ -10,13 +10,11 @@ import logging
 from typing import Any, cast
 
 import voluptuous as vol
-from homeassistant.components import conversation as ha_conversation
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers.typing import ConfigType
 
-from . import local_guard
 from .agent import HomeAgent
 from .awaiting_reply import async_get_awaiting_replies
 from .const import (
@@ -46,7 +44,7 @@ from .verify import async_get_verify_manager
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = []  # No additional platforms needed for conversation agent
+PLATFORMS: list[Platform] = [Platform.CONVERSATION]
 
 # The integration is set up from the UI (config flow). The only supported YAML is a
 # top-level section that carries custom tools; everything else is configured in the UI.
@@ -211,13 +209,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             _LOGGER.error("Failed to set up Memory Manager: %s", err)
             # Continue setup without memory manager
 
-    # Register as a conversation agent
-    ha_conversation.async_set_agent(hass, entry, agent)
-
-    # Guard Home Assistant's local handling for this agent's pipelines, so
-    # "Prefer handling commands locally" cannot skip the confirmation gate.
-    # See local_guard.py and docs/LOCAL_HANDLING_GUARD.md.
-    local_guard.async_enable(hass, entry.entry_id)
+    # Add the conversation entity, which also switches on the local handling
+    # guard. Last, so no request can arrive before the managers are ready.
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Setup scheduled cleanup for conversation history
     agent.conversation_manager.setup_scheduled_cleanup()
@@ -254,9 +248,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """
     _LOGGER.info("Unloading Pepa Sensory Arm House config entry: %s", entry.entry_id)
 
-    # Unregister conversation agent
-    ha_conversation.async_unset_agent(hass, entry)
-    local_guard.async_disable(hass, entry.entry_id)
+    # Remove the conversation entity first, so no new request can arrive. The
+    # local handling guard goes with it.
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
 
     # Leave the shared house catalog; the last entry removes the sensor and
     # cancels any verify checks still running.

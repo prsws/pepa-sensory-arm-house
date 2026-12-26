@@ -151,6 +151,7 @@ text: "Turn on the living room lights"
 2. **Voice Assistant Integration:**
    - Navigate to **Settings** > **Voice Assistants**
    - Select **Pepa Sensory Arm House** as the conversation agent
+   - Updating from 1.0.1-alpha or earlier: select it again in each voice assistant that uses Pepa. She has a new id, so until then those assistants give an error
 
 3. **Use in Automations:**
    ```yaml
