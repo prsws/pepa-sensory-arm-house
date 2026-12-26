@@ -283,7 +283,7 @@ async def _cancel_pending_history_saves():
     pytest-homeassistant fails any test that leaves a task running, so cancel
     and await those tasks before its cleanup check runs.
     """
-    from custom_components.pepa_sensory_arm_house.conversation import (
+    from custom_components.pepa_sensory_arm_house.conversation_history import (
         ConversationHistoryManager,
     )
     from custom_components.pepa_sensory_arm_house.memory_manager import MemoryManager
