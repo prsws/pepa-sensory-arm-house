@@ -9,5 +9,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/prsws/pepa-sensory-arm-house/issues",
   "requirements": ["chromadb-client==1.5.3"],
-  "version": "1.0.0-alpha"
+  "version": "1.0.1-alpha"
 }
