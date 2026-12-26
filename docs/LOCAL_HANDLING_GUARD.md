@@ -1,6 +1,6 @@
 # Local handling guard
 
-Status: built: device actions, other intents, switching on with each entry and off with the last, and the startup check and repair notice (see [Keeping it working](#keeping-it-working)), in [`local_guard.py`](../custom_components/pepa_sensory_arm_house/local_guard.py). Not built yet: the setup dialog text and the onboarding scan.
+Status: built: device actions, other intents, switching on with each conversation entity and off with the last, the startup check and repair notice (see [Keeping it working](#keeping-it-working)) and the setup dialog text, in [`local_guard.py`](../custom_components/pepa_sensory_arm_house/local_guard.py). Not built yet: the onboarding scan.
 
 ## The problem
 
@@ -30,7 +30,7 @@ The person hears nothing different, except that a handed-over request takes as l
 
 ## How it works
 
-Home Assistant 2026.11 does the following for each new request in a pipeline whose agent is not Home Assistant's own (`assist_pipeline/default_pipeline.py`, `recognize_intent`):
+Home Assistant 2026.12 does the following for each new request in a pipeline whose agent is not Home Assistant's own (`assist_pipeline/default_pipeline.py`, `recognize_intent`):
 
 1. Sentence-trigger automations are tried. A match answers the request.
 2. If prefer-local is on, Home Assistant's built-in agent tries a strict match (`conversation.async_handle_intents`). If the match succeeds and the intent's handler succeeds, Home Assistant answers.
@@ -45,7 +45,7 @@ On a follow-up turn that the agent asked for, such as the answer to a confirmati
 
 ### Where the guard sits
 
-At setup, the integration wraps the intent handlers Home Assistant has registered. Each wrapper first checks `intent_obj.conversation_agent_id`. If it is not one of this integration's agents, the original handler runs unchanged.
+When Pepa's conversation entity is added, the integration wraps the intent handlers Home Assistant has registered. Each wrapper first checks `intent_obj.conversation_agent_id`. This is the entity id of the conversation entity; when the entity is renamed, the guard moves to the new id. If it is not one of this integration's agents, the original handler runs unchanged.
 
 For a request through a Pepa pipeline, there are two kinds of handler:
 
@@ -61,7 +61,7 @@ Handlers registered after setup (by an integration that loads later) are wrapped
 The guard depends on Home Assistant internals: the order of the pipeline steps, the "no valid targets" hand-on, `conversation_agent_id` and `async_handle_states`. A Home Assistant release can change any of them. Two checks catch that:
 
 - **A test in this repository** fails if any of these hook points is missing or behaves differently, so a Home Assistant update is not released until the guard is checked against it.
-- **A check when Home Assistant has started**, and again whenever another integration loads, confirms that the hook points are present and that every intent handler is wrapped or is a question. If not, the integration raises a Home Assistant repair notice ("Pepa can't guard Home Assistant's local handling") naming what it found, logs an ERROR, and tells the person what to do: turn off "Prefer handling commands locally" in each voice assistant that uses Pepa until the integration is updated. The notice clears itself once the problem is gone, and when the last Pepa entry is removed. It does not fail silently.
+- **A check when Home Assistant has started**, and again whenever another integration loads, confirms that the hook points are present, that every intent handler is wrapped or is a question, and that the guard knows the id of every Pepa entity. If not, the integration raises a Home Assistant repair notice ("Pepa can't guard Home Assistant's local handling") naming what it found, logs an ERROR, and tells the person what to do: turn off "Prefer handling commands locally" in each voice assistant that uses Pepa until the integration is updated. The notice clears itself once the problem is gone, and when the last Pepa entry is removed. It does not fail silently.
 
 ## Sentence triggers
 

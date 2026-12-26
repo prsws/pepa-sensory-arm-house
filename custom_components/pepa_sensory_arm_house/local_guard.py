@@ -18,14 +18,15 @@ Requests meant for any other agent are not touched. The design and the Home
 Assistant hook points it relies on are in docs/LOCAL_HANDLING_GUARD.md; the hook
 points are pinned by tests/integration/test_local_guard_hooks.py.
 
-Lifecycle (called from the integration's setup and unload):
+Lifecycle (called by the conversation entity, see conversation.py):
 
-- ``async_enable`` runs when an entry of this integration loads. It adds the
-  entry's agent id to the guard and wraps every intent handler registered so
-  far. The first entry also starts a listener that wraps handlers added later,
-  whenever another integration finishes loading.
-- ``async_disable`` runs when an entry unloads. It removes the entry's agent
-  id. When the last entry is gone, it stops the listener and puts every
+- ``async_enable`` runs when an entity of this integration is added, or gets a
+  new entity id. It adds the entity id, which is the agent id, to the guard and
+  wraps every intent handler registered so far. The first entity also starts a
+  listener that wraps handlers added later, whenever another integration
+  finishes loading.
+- ``async_disable`` runs when an entity is removed, and for the old id after a
+  rename. When the last entity is gone, it stops the listener and puts every
   wrapped handler back exactly as it was.
 
 What it logs: one INFO line when the guard is switched on or off, with how many
@@ -34,10 +35,11 @@ naming the intent and why.
 
 Startup check (``async_report``): once Home Assistant has started, and again
 whenever another integration loads, the guard checks that the Home Assistant
-pieces it relies on are still there and that every handler is wrapped (or is a
-question). If anything is wrong it raises a Home Assistant repair notice saying
-that local handling is not guarded for Pepa's voice assistants, and logs an
-ERROR; when all is well again the notice is removed. It never fails silently.
+pieces it relies on are still there, that every handler is wrapped (or is a
+question) and that it knows the id of every Pepa entity. If anything is wrong it
+raises a Home Assistant repair notice saying that local handling is not guarded
+for Pepa's voice assistants, and logs an ERROR; when all is well again the
+notice is removed. It never fails silently.
 """
 
 from __future__ import annotations
@@ -47,6 +49,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any, Final
 
+from homeassistant.components.conversation.const import DATA_COMPONENT
 from homeassistant.const import EVENT_COMPONENT_LOADED, EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
@@ -98,7 +101,7 @@ class LocalGuard:
 
     @property
     def active(self) -> bool:
-        """True while at least one entry of this integration is loaded."""
+        """True while at least one entity of this integration is loaded."""
         return bool(self.agent_ids)
 
     def is_pepa_request(self, intent_obj: intent.Intent) -> bool:
@@ -232,7 +235,7 @@ def async_guard_registered_handlers(hass: HomeAssistant, guard: LocalGuard) -> i
 def async_enable(hass: HomeAssistant, agent_id: str) -> None:
     """Switch the guard on for one of this integration's agents.
 
-    Called on entry setup with the entry id, which is the agent id Home
+    Called with the conversation entity's id, which is the agent id Home
     Assistant records on every request through that agent's pipelines.
     """
     guard = async_get_local_guard(hass)
@@ -312,8 +315,8 @@ def async_check(hass: HomeAssistant, guard: LocalGuard) -> list[str]:
     """Return what keeps the guard from working; an empty list means it works.
 
     Checks the Home Assistant pieces the guard relies on (also pinned by
-    tests/integration/test_local_guard_hooks.py) and that every registered
-    handler is either wrapped or a question.
+    tests/integration/test_local_guard_hooks.py), that every registered handler
+    is either wrapped or a question, and that the guard knows every Pepa entity.
     """
     problems: list[str] = []
     if not callable(getattr(intent.DynamicServiceIntentHandler, "async_handle_states", None)):
@@ -336,6 +339,16 @@ def async_check(hass: HomeAssistant, guard: LocalGuard) -> list[str]:
     )
     if unguarded:
         problems.append("not guarded: " + ", ".join(unguarded))
+
+    # A Pepa entity under an id the guard does not know would skip the gate.
+    component = hass.data.get(DATA_COMPONENT)
+    unknown = sorted(
+        entity.entity_id
+        for entity in (component.entities if component else ())
+        if entity.platform.platform_name == DOMAIN and entity.entity_id not in guard.agent_ids
+    )
+    if unknown:
+        problems.append("requests not recognized for: " + ", ".join(unknown))
     return problems
 
 

@@ -19,7 +19,7 @@ from homeassistant.helpers import chat_session, intent
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import async_mock_service
 
-PEPA_AGENT_ID = "01PEPAAGENTENTRYID0000000"
+PEPA_AGENT_ID = "conversation.pepa"
 LIGHT = "light.kitchen"
 
 

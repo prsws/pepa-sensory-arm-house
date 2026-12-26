@@ -1194,22 +1194,6 @@ class HomeAgent(
             CONF_TOOLS_MAX_CALLS_PER_TURN, DEFAULT_TOOLS_MAX_CALLS_PER_TURN
         )
 
-        entry_id = None
-        # Try to find entry_id from config or hass.data
-        if "entry_id" in self.config:
-            entry_id = self.config["entry_id"]
-        else:
-            # Try to find it from domain data
-            domain_data = self.hass.data.get(DOMAIN, {})
-            for config_entry_id, entry_data in domain_data.items():
-                if isinstance(entry_data, dict) and entry_data.get("agent") is self:
-                    entry_id = config_entry_id
-                    break
-
-        if entry_id is None:
-            _LOGGER.warning("Could not find entry_id for streaming, using 'pepa_sensory_arm_house'")
-            entry_id = "pepa_sensory_arm_house"
-
         # Track TTFT (Time To First Token) - only set once on first iteration
         first_content_time: float | None = None
 
@@ -1229,7 +1213,7 @@ class HomeAgent(
             # 4. Return the content that was added
             new_content = []
             async for content in chat_log.async_add_delta_content_stream(
-                entry_id,
+                user_input.agent_id,
                 handler.transform_openai_stream(stream),
             ):
                 # Track TTFT on first content item

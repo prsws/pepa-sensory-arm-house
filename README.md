@@ -1,7 +1,7 @@
 # Pepa Sensory Arm — House
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-blue.svg)](https://www.home-assistant.io/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.12%2B-blue.svg)](https://www.home-assistant.io/)
 [![Marketplace](https://img.shields.io/badge/Marketplace-custom%20repository-orange.svg)](#installation)
 
 The house scope of the Pepa Sensory Arm: a Home Assistant (HA) conversation agent that gives Pepa its senses, muscles and voice inside the home. Reflex-first, local-first.
@@ -90,7 +90,7 @@ Pepa's rule is that nothing leaves the house. The inherited code can talk to clo
 
 **Required**
 
-- Home Assistant 2026.11 or later (the minimum declared in `hacs.json`). The tests run against 2026.12.3 on Python 3.14. Earlier versions are not supported: 2026.11 changed how tool results pass through the conversation, and this integration uses the new form. On an earlier Home Assistant, stay on the earlier [`pepa-sensory-arm`](https://github.com/prsws/pepa-sensory-arm).
+- Home Assistant 2026.12 or later (the minimum declared in `hacs.json`). The tests run against 2026.12.3 on Python 3.14. On 2026.11, stay on 1.0.1-alpha. Earlier versions are not supported: 2026.11 changed how tool results pass through the conversation, and this integration uses the new form. On an earlier Home Assistant, stay on the earlier [`pepa-sensory-arm`](https://github.com/prsws/pepa-sensory-arm).
 - `aiohttp >= 3.9.0` (included with Home Assistant)
 
 **Optional**
@@ -308,6 +308,8 @@ MIT License: see [LICENSE](LICENSE), which carries both the Pepa Sensory Arm con
 This repository is derived from [Home Agent](https://github.com/aradlein/hass-agent-llm) by Anton Radlein (MIT), which was itself inspired by the `extended_openai_conversation` integration. Upstream is no longer actively maintained; selected upstream pull requests are merged here, and development otherwise goes its own way. Credits for merged upstream work are in [NOTICE.md](NOTICE.md). Thanks to the Home Assistant community.
 
 ## Changelog
+
+**1.0.2-alpha**: **breaking change**: Pepa is now a conversation entity, the form Home Assistant requires from 2027.6, and the old registration is gone. After updating, pick Pepa again as the conversation agent in every voice assistant that uses her (**Settings** → **Voice assistants**), and in any automation that names her as the agent of `conversation.process`; until then those requests give an error and nothing acts. Settings, memory and history are not affected. The local handling guard now follows the entity, including when it is renamed, and its startup check also confirms that it recognizes her; every reply is recorded in Home Assistant's own conversation log; requires Home Assistant 2026.12 or later. The other known limits of 1.0.1-alpha remain.
 
 **1.0.1-alpha**: local handling guard: with **Prefer handling commands locally** on, Home Assistant answers Pepa's pipelines by itself only for questions and for actions on entities labelled `reverse`, and hands everything else to the agent, with a check at startup and a repair notice if the guard can't work; a toggle runs only when the person said toggle, otherwise as the on or off they asked for; the default prompt gives a readable date and time and a device table the model can read, and tells the model to ask which device when a request could mean more than one; new setups default to a local Ollama server with `gemma4:e2b`, and the first setup screen explains the guard; tests run against Home Assistant 2026.12.3 (the minimum stays 2026.11). Known limits: the agent still words its own confirmation question, so it can ask in the wrong language or say that a held action was done when it was not; a small model can still pick one of two matching devices without asking; confirming by voice has not been tested; and the way it registers with Home Assistant stops working in 2027.6.
 
