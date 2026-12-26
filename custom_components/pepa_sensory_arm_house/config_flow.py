@@ -70,6 +70,7 @@ from .const import (
     CONF_PROMPT_CUSTOM_ADDITIONS,
     CONF_PROMPT_INCLUDE_LABELS,
     CONF_PROMPT_USE_DEFAULT,
+    CONF_QUESTION_TIMEOUT,
     CONF_SESSION_PERSISTENCE_ENABLED,
     CONF_SESSION_TIMEOUT,
     CONF_STREAMING_ENABLED,
@@ -124,6 +125,7 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_PROMPT_INCLUDE_LABELS,
     DEFAULT_PROMPT_USE_DEFAULT,
+    DEFAULT_QUESTION_TIMEOUT,
     DEFAULT_SESSION_PERSISTENCE_ENABLED,
     DEFAULT_SESSION_TIMEOUT,
     DEFAULT_STREAMING_ENABLED,
@@ -1032,6 +1034,13 @@ class HomeAgentOptionsFlow(config_entries.OptionsFlow):
                             current_data.get(CONF_CONFIRM_TIMEOUT, DEFAULT_CONFIRM_TIMEOUT),
                         ),
                     ): vol.All(vol.Coerce(int), vol.Range(min=1, max=60)),
+                    vol.Optional(
+                        CONF_QUESTION_TIMEOUT,
+                        default=current_options.get(
+                            CONF_QUESTION_TIMEOUT,
+                            current_data.get(CONF_QUESTION_TIMEOUT, DEFAULT_QUESTION_TIMEOUT),
+                        ),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
                 }
             ),
         )

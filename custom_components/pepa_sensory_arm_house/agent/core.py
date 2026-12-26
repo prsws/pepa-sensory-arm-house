@@ -127,6 +127,7 @@ from ..const import (
     CONF_PROMPT_CUSTOM_ADDITIONS,
     CONF_PROMPT_INCLUDE_LABELS,
     CONF_PROMPT_USE_DEFAULT,
+    CONF_QUESTION_TIMEOUT,
     CONF_THINKING_ENABLED,
     CONF_TOOLS_CUSTOM,
     CONF_TOOLS_MAX_CALLS_PER_TURN,
@@ -137,6 +138,7 @@ from ..const import (
     DEFAULT_HISTORY_MAX_TOKENS,
     DEFAULT_MEMORY_EXTRACTION_ENABLED,
     DEFAULT_PROMPT_INCLUDE_LABELS,
+    DEFAULT_QUESTION_TIMEOUT,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_THINKING_ENABLED,
     DEFAULT_TOOLS_MAX_CALLS_PER_TURN,
@@ -158,6 +160,7 @@ from ..exceptions import (
     ServiceUnavailableError,
     TokenLimitExceeded,
 )
+from ..held_turn import HeldTurn, current_turn, held_turn
 from ..helpers import strip_thinking_blocks
 from ..house_catalog import async_get_house_catalog
 from ..request_origin import CHANNEL_SERVICE, RequestOrigin, current_origin, request_origin
@@ -288,11 +291,16 @@ class HomeAgent(
         and may be answered without the language model; see awaiting_reply. And
         if this turn asked such a question, the satellite keeps listening for the
         reply.
+
+        An action held in this turn waits for a yes only if the person gets the
+        question that was checked for it; see held_turn.
         """
-        with request_origin(RequestOrigin.from_conversation_input(user_input)) as origin:
+        origin = RequestOrigin.from_conversation_input(user_input)
+        with request_origin(origin), held_turn(self.hass, origin) as turn:
             turn_started = time.monotonic()
             answered = await self._async_answer_awaited_reply(user_input, origin)
             result = answered or await self._async_process_turn(user_input)
+            turn.async_finish(result.response.speech.get("plain", {}).get("speech"))
             if not result.continue_conversation and async_get_awaiting_replies(
                 self.hass
             ).is_awaiting(origin, since=turn_started):
@@ -390,7 +398,10 @@ class HomeAgent(
                             "fallback": True,
                         },
                     )
-                    # Fall through to synchronous processing
+                    # Fall through to synchronous processing. The turn starts
+                    # again, so nothing held so far may wait for a yes.
+                    if (turn := current_turn()) is not None:
+                        turn.async_restart()
 
             # Synchronous processing (existing code path)
             return await self._async_process_synchronous(user_input)
@@ -564,8 +575,14 @@ class HomeAgent(
         def confirm_timeout_provider() -> Any:
             return self.config.get(CONF_CONFIRM_TIMEOUT, DEFAULT_CONFIRM_TIMEOUT)
 
+        def question_timeout_provider() -> Any:
+            return self.config.get(CONF_QUESTION_TIMEOUT, DEFAULT_QUESTION_TIMEOUT)
+
         ha_control = HomeAssistantControlTool(
-            self.hass, exposed_provider, confirm_timeout=confirm_timeout_provider
+            self.hass,
+            exposed_provider,
+            confirm_timeout=confirm_timeout_provider,
+            question_timeout=question_timeout_provider,
         )
         self.tool_handler.register_tool(ha_control)
 
@@ -1197,7 +1214,16 @@ class HomeAgent(
         # Track TTFT (Time To First Token) - only set once on first iteration
         first_content_time: float | None = None
 
-        for iteration in range(max_iterations):
+        # Stands between the model and the person once an action is held.
+        turn = current_turn() or HeldTurn(self.hass, current_origin())
+
+        # The extra round is only for a turn that still holds an action when its
+        # rounds run out: it says so instead of calling the model.
+        for iteration in range(max_iterations + 1):
+            if iteration == max_iterations:
+                if not turn.holding:
+                    break
+                turn.async_give_up()
             _LOGGER.debug("Starting streaming iteration %d/%d", iteration + 1, max_iterations)
             # Call LLM with streaming
             llm_start = time.time()
@@ -1214,7 +1240,7 @@ class HomeAgent(
             new_content = []
             async for content in chat_log.async_add_delta_content_stream(
                 user_input.agent_id,
-                handler.transform_openai_stream(stream),
+                turn.async_filter_stream(handler.transform_openai_stream(stream)),
             ):
                 # Track TTFT on first content item
                 if first_content_time is None:
@@ -1572,12 +1598,21 @@ class HomeAgent(
         total_llm_latency_ms = 0
         total_tool_latency_ms = 0
 
-        while iteration < max_iterations:
+        # Stands between the model and the person once an action is held.
+        turn = current_turn() or HeldTurn(self.hass, current_origin())
+
+        # A turn that still holds an action when its rounds run out gets one more,
+        # which says so instead of calling the model.
+        while iteration < max_iterations or turn.holding:
+            if iteration >= max_iterations:
+                turn.async_give_up()
             iteration += 1
 
             # Call LLM with timing
             llm_start = time.time()
-            llm_response = await self._call_llm(messages, tools=tool_definitions)
+            llm_response = await turn.async_call_model(
+                lambda: self._call_llm(messages, tools=tool_definitions)
+            )
             llm_latency_ms = int((time.time() - llm_start) * 1000)
             total_llm_latency_ms += llm_latency_ms
 
@@ -1617,11 +1652,16 @@ class HomeAgent(
             else:
                 _LOGGER.info("No tool calls in LLM response")
 
+            if tool_calls and turn.holding:
+                # These words were not checked and nobody will hear them.
+                response_message["content"] = ""
+
             if not tool_calls:
                 # No tool calls, we're done
                 # Strip thinking blocks from reasoning models before returning
                 raw_content = response_message.get("content") or ""
                 final_content = strip_thinking_blocks(raw_content) or ""
+                final_content = await turn.async_review(final_content)
 
                 # Log if we got an empty response
                 if not final_content:

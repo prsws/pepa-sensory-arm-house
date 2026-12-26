@@ -3,6 +3,7 @@
 from unittest.mock import Mock
 
 import pytest
+import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 
@@ -900,6 +901,19 @@ class TestHomeAgentOptionsFlow:
 
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "tool_settings"
+
+    async def test_question_timeout_setting(self, mock_config_entry, mock_hass):
+        """The time limit for the question is offered, and kept within 1 to 30 s."""
+        options_flow = HomeAgentOptionsFlow(mock_config_entry)
+        options_flow.hass = mock_hass
+
+        schema = (await options_flow.async_step_tool_settings())["data_schema"]
+
+        assert schema({})["question_timeout"] == 5
+        assert schema({"question_timeout": 30})["question_timeout"] == 30
+        for value in (0, 31):
+            with pytest.raises(vol.Invalid):
+                schema({"question_timeout": value})
 
     async def test_external_llm_settings_success(self, mock_config_entry, mock_hass):
         """Test successful external LLM settings update."""

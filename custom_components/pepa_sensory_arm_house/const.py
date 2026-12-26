@@ -5,7 +5,7 @@ from typing import Final
 # Domain and component info
 DOMAIN: Final = "pepa_sensory_arm_house"
 DEFAULT_NAME: Final = "Pepa Sensory Arm House"
-VERSION: Final = "1.0.2-alpha"
+VERSION: Final = "1.0.3-alpha"
 
 # Configuration keys - LLM Configuration
 CONF_LLM_BASE_URL: Final = "llm_base_url"
@@ -119,6 +119,8 @@ CONF_STREAMING_ENABLED: Final = "streaming_enabled"
 CONF_CONTINUE_CONVERSATION: Final = "continue_conversation"
 # Seconds to wait for the user to confirm an action that cannot be undone (1-60).
 CONF_CONFIRM_TIMEOUT: Final = "confirm_timeout"
+# Seconds the model has to write that question before the action is cancelled (1-30).
+CONF_QUESTION_TIMEOUT: Final = "question_timeout"
 CONF_SESSION_TIMEOUT: Final = "session_timeout"
 CONF_SESSION_PERSISTENCE_ENABLED: Final = "session_persistence_enabled"
 
@@ -252,6 +254,7 @@ DEFAULT_STREAMING_ENABLED: Final = False
 # Default values - Conversation Session
 DEFAULT_CONTINUE_CONVERSATION: Final = False
 DEFAULT_CONFIRM_TIMEOUT: Final = 10
+DEFAULT_QUESTION_TIMEOUT: Final = 5
 DEFAULT_SESSION_TIMEOUT: Final = 3600  # 1 hour in seconds
 DEFAULT_SESSION_PERSISTENCE_ENABLED: Final = True
 
