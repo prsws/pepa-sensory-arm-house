@@ -2,7 +2,7 @@
 
 import pytest
 
-from custom_components.pepa_sensory_arm_house.conversation import ConversationHistoryManager
+from custom_components.pepa_sensory_arm_house.conversation_history import ConversationHistoryManager
 
 
 class TestConversationHistoryManager:
@@ -928,7 +928,8 @@ class TestConversationPersistence:
         mock_hass = MagicMock()
 
         with patch(
-            "custom_components.pepa_sensory_arm_house.conversation.async_track_time_interval"
+            "custom_components.pepa_sensory_arm_house.conversation_history"
+            ".async_track_time_interval"
         ) as mock_track:
             manager = ConversationHistoryManager(max_messages=10, hass=mock_hass, persist=True)
 

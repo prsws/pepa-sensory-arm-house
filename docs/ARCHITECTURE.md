@@ -240,7 +240,7 @@ graph TD
 
         ContextManager["context_manager.py<br/>ContextManager<br/>• get_formatted_context<br/>• Provider orchestration"]
 
-        Conversation["conversation.py<br/>ConversationHistoryManager<br/>• add_message<br/>• get_history<br/>• Persistence"]
+        Conversation["conversation_history.py<br/>ConversationHistoryManager<br/>• add_message<br/>• get_history<br/>• Persistence"]
 
         ConvSession["conversation_session.py<br/>ConversationSessionManager<br/>• Session tracking<br/>• Auto-expiration"]
 
@@ -327,7 +327,7 @@ custom_components/pepa_sensory_arm_house/
 │   ├── schemas.py            # Validation schemas
 │   └── validators.py         # Field validators
 ├── context_manager.py         # Context orchestration
-├── conversation.py            # History management
+├── conversation_history.py    # History management
 ├── conversation_session.py    # Session persistence
 ├── tool_handler.py            # Tool execution
 ├── memory_manager.py          # Long-term memory

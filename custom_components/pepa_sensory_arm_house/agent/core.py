@@ -148,7 +148,7 @@ from ..const import (
     TOOL_QUERY_EXTERNAL_LLM,
 )
 from ..context_manager import ContextManager
-from ..conversation import ConversationHistoryManager
+from ..conversation_history import ConversationHistoryManager
 from ..exceptions import (
     AuthenticationError,
     ContextInjectionError,
